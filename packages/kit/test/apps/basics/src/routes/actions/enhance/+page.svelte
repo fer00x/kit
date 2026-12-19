@@ -1,5 +1,6 @@
 <script>
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 
 	/** @type {import('./$types').ActionData} */
@@ -17,6 +18,8 @@
 
 <pre class="formdata1">{JSON.stringify(form)}</pre>
 <pre class="formdata2">{JSON.stringify(page.form)}</pre>
+
+<button on:click={invalidateAll}>Refresh data</button>
 
 <form method="post" action="?/login" use:enhance>
 	<input type="hidden" name="action" value="DOM clobbering" />

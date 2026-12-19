@@ -1438,6 +1438,30 @@ test.describe('Actions', () => {
 		await expect(page.locator('pre.formdata2')).toHaveText(JSON.stringify({ message: 'hello' }));
 	});
 
+	test('invalidateAll preserves page.form while refreshing page.data', async ({
+		page,
+		app,
+		javaScriptEnabled
+	}) => {
+		test.skip(!javaScriptEnabled, 'skip when JavaScript is disabled');
+
+		await page.goto('/actions/enhance');
+		await page.locator('input[name="username"]').fill('foo');
+		await page.locator('button.form1').click();
+
+		const form = JSON.stringify({ result: 'foo' });
+		await expect(page.locator('pre.formdata2')).toHaveText(form);
+
+		await page.context().addCookies([{ name: 'enhance-counter', value: '1', url: page.url() }]);
+		await page.getByRole('button', { name: 'Refresh data' }).click();
+		await expect(page.locator('pre.data1')).toHaveText('prop: 1, state: 1');
+		await expect(page.locator('pre.formdata1')).toHaveText(form);
+		await expect(page.locator('pre.formdata2')).toHaveText(form);
+
+		await app.goto('/actions/enhance?navigation=true');
+		await expect(page.locator('pre.formdata2')).toHaveText('null');
+	});
+
 	test('redirect', async ({ page, javaScriptEnabled }) => {
 		await page.goto('/actions/redirect');
 

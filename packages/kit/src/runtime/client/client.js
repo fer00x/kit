@@ -955,6 +955,7 @@ async function initialize(result, target, should_hydrate) {
  *   error: App.Error | null;
  *   route: import('types').CSRRoute | null;
  *   form?: Record<string, any> | null;
+ *   preserve_form?: boolean;
  * }} opts
  */
 async function get_navigation_result_from_branch({
@@ -965,7 +966,8 @@ async function get_navigation_result_from_branch({
 	status,
 	error,
 	route,
-	form
+	form,
+	preserve_form = false
 }) {
 	/** @type {import('types').TrailingSlash} */
 	let slash = 'never';
@@ -1090,7 +1092,7 @@ async function get_navigation_result_from_branch({
 			shallow: null,
 			status: status ?? error?.status ?? 200,
 			url: new URL(url),
-			form: form ?? null,
+			form: preserve_form && form === undefined ? page.form : (form ?? null),
 			data
 		};
 	}
@@ -1589,6 +1591,7 @@ async function load_route({ id, invalidating, url, params, route, preload, actio
 		error: null,
 		route,
 		status: action_result?.status,
+		preserve_form: invalidating,
 		// `error` results returned above, `redirect` results are never passed here
 		form:
 			action_result?.type === 'success' || action_result?.type === 'failure'
